@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>停摆的钟楼书房 · 密室逃脱</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#14100d;color:#f3e9d2;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  header{width:min(1180px,96vw);display:flex;justify-content:space-between;align-items:center;padding:14px 4px 10px}
+  h1{font-size:22px;letter-spacing:2px}
+  h1 small{display:block;font-size:12px;color:#c9a86a;letter-spacing:4px;margin-top:2px}
+  .hud{display:flex;gap:10px;align-items:center;font-size:14px}
+  .pill{background:#2a2118;border:1px solid #57432a;border-radius:999px;padding:6px 14px}
+  button{cursor:pointer;font-family:inherit}
+  .pill button{background:none;border:none;color:#e8c87e;font-size:14px}
+  #stage{position:relative;width:min(1180px,96vw);aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.65);border:1px solid #57432a}
+  .wall{position:absolute;inset:0 0 26% 0;background:linear-gradient(180deg,#3d2f22 0%,#4c3a28 55%,#5a4630 100%)}
+  .wall::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.16) 118px 120px)}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,#6b4e30,#4a3420);transform:perspective(400px) rotateX(18deg);transform-origin:bottom}
+  .rug{position:absolute;left:34%;bottom:3.5%;width:34%;height:13%;background:radial-gradient(ellipse at center,#7d2e35 0 55%,#5d2027 56% 72%,#c9a86a 73% 76%,#5d2027 77%);border-radius:50%;opacity:.92}
+  .lampglow{position:absolute;left:44%;top:-6%;width:26%;height:46%;background:radial-gradient(ellipse at 50% 0,rgba(255,214,140,.5),transparent 65%);pointer-events:none}
+  .hot{position:absolute;background:none;border:none;color:inherit;padding:0;transition:filter .15s,transform .15s}
+  .hot:hover{filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,214,140,.55))}
+  .hot .tag{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font-size:12px;background:rgba(20,14,8,.82);border:1px solid #8a6c3f;color:#f0d9a8;padding:2px 9px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s}
+  .hot:hover .tag{opacity:1}
+  /* clock */
+  #clock{left:45.5%;top:5%;width:9%;aspect-ratio:1}
+  .clockface{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#f6ecd4 0 62%,#e3d0a4 63% 78%,#7a5a2e 79% 92%,#543d1e 93%);position:relative;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+  .hand{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;background:#33261a;border-radius:4px}
+  .hand.h{width:5%;height:26%;transform:translateX(-50%) rotate(247.5deg)}
+  .hand.m{width:3.5%;height:38%;transform:translateX(-50%) rotate(90deg)}
+  .pin{position:absolute;left:50%;top:50%;width:9%;height:9%;transform:translate(-50%,-50%);background:#8a2f35;border-radius:50%}
+  /* painting */
+  #painting{left:6%;top:8%;width:17%;aspect-ratio:4/3}
+  .frame{width:100%;height:100%;border:10px solid #6e5226;outline:2px solid #c9a86a;background:linear-gradient(180deg,#1d2b4a 0 55%,#31456e 56% 70%,#101a30 71%);position:relative;overflow:hidden;transition:transform .5s}
+  #painting.tilt .frame{transform:rotate(-4deg) translateY(4px)}
+  .moon{position:absolute;right:14%;top:10%;width:16%;aspect-ratio:1;border-radius:50%;background:#f4e3ae;box-shadow:0 0 18px #f4e3ae}
+  .star{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff}
+  .tower{position:absolute;left:38%;bottom:24%;width:20%;height:52%;background:#0c1322;clip-path:polygon(50% 0,88% 22%,82% 100%,18% 100%,12% 22%)}
+  .tower::after{content:"";position:absolute;left:38%;top:34%;width:24%;height:16%;background:#ffd98a;border-radius:40% 40% 0 0}
+  .caption{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:11px;color:#e8d9b0;letter-spacing:1px;white-space:nowrap}
+  /* bookshelf */
+  #shelf{left:27%;top:14%;width:15%;height:56%}
+  .shelfbox{width:100%;height:100%;background:#3a2a1a;border:6px solid #2c1f12;display:flex;flex-direction:column;justify-content:space-evenly;padding:4% 6%}
+  .row{display:flex;align-items:flex-end;gap:3px;height:28%;border-bottom:6px solid #2c1f12;padding-bottom:2px}
+  .book{flex:1;border-radius:2px 2px 0 0;cursor:pointer;position:relative}
+  .book:hover{filter:brightness(1.35)}
+  .book.pulled{transform:translateY(-9px)}
+  /* desk */
+  #desk{left:4%;bottom:15%;width:24%;height:27%}
+  .desktop{position:absolute;top:0;left:0;right:0;height:12%;background:linear-gradient(180deg,#8a6238,#6e4c28);border-radius:4px}
+  .deskbody{position:absolute;top:12%;left:4%;right:4%;bottom:0;background:#5d4023;display:flex;flex-direction:column;gap:5%;padding:6%}
+  .drawer{flex:1;background:#6e4c28;border:2px solid #4a3319;border-radius:4px;position:relative}
+  .drawer::after{content:"";position:absolute;left:50%;top:50%;width:16%;height:18%;transform:translate(-50%,-50%);border:3px solid #c9a86a;border-radius:999px}
+  .drawer.open{background:#2e2012;transform:translateX(7%)}
+  .candle{position:absolute;right:8%;top:-34%;font-size:30px;filter:drop-shadow(0 0 12px rgba(255,190,90,.9))}
+  /* plant */
+  #plant{left:44%;bottom:14%;width:9%;height:30%}
+  .leaves{font-size:64px;text-align:center;line-height:1}
+  .pot{width:56%;height:30%;margin:-4px auto 0;background:linear-gradient(180deg,#9c4a2f,#74341f);clip-path:polygon(0 0,100% 0,84% 100%,16% 100%)}
+  /* safe */
+  #safe{left:57%;bottom:15%;width:15%;height:34%}
+  .safebox{width:100%;height:100%;background:linear-gradient(145deg,#3c4148,#23272d);border:5px solid #14171b;border-radius:10px;position:relative;padding:8%}
+  .safedoor{position:absolute;inset:7%;border:3px solid #565e68;border-radius:8px;transition:transform .6s;transform-origin:left center;background:linear-gradient(145deg,#454c55,#2b3038)}
+  #safe.open .safedoor{transform:perspective(500px) rotateY(-72deg)}
+  .dial{position:absolute;left:50%;top:38%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#c9a86a 0 30%,#8a6c3f 31% 62%,#5d4826 63%);box-shadow:inset 0 0 0 4px #33270f}
+  .dial::after{content:"";position:absolute;left:50%;top:4%;width:6%;height:22%;background:#2b1d08;transform:translateX(-50%)}
+  .safelabel{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:12px;letter-spacing:3px;color:#cfd6de}
+  /* door */
+  #door{right:3.5%;top:6%;width:17%;height:76%}
+  .doorframe{width:100%;height:100%;background:linear-gradient(180deg,#5d3d20,#472d15);border:8px solid #2e1d0d;border-radius:90px 90px 6px 6px;position:relative;overflow:hidden}
+  .doorleaf{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#6e4a26 0 34px,#5d3d20 34px 68px);transition:transform 1s;transform-origin:left center}
+  #door.open .doorleaf{transform:perspective(700px) rotateY(-78deg)}
+  .doorlight{position:absolute;inset:0;background:linear-gradient(180deg,#ffe9b0,#f7c873);opacity:0;transition:opacity 1s}
+  #door.open .doorlight{opacity:1}
+  .locks{position:absolute;left:8%;top:34%;display:flex;flex-direction:column;gap:12px;z-index:2}
+  .lock{width:34px;height:34px;border-radius:50%;background:#2b1d08;border:3px solid #c9a86a;display:grid;place-items:center;font-size:15px}
+  .lock.done{background:#2e5d3a;border-color:#9fd8ae}
+  .knob{position:absolute;right:10%;top:52%;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9b0,#b98c3f);z-index:2}
+  .cardreader{position:absolute;right:6%;top:30%;width:26px;height:44px;background:#1c2129;border:2px solid #565e68;border-radius:5px;z-index:2}
+  .cardreader::after{content:"";position:absolute;left:50%;top:7px;width:8px;height:8px;transform:translateX(-50%);border-radius:50%;background:#c0392b}
+  .cardreader.ok::after{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+  /* bottom bar */
+  #bar{width:min(1180px,96vw);display:flex;gap:14px;margin:14px 0 22px;align-items:stretch}
+  #msg{flex:1;background:#211910;border:1px solid #57432a;border-radius:12px;padding:14px 18px;font-size:16px;line-height:1.65;min-height:76px}
+  #msg b{color:#e8c87e}
+  #inv{width:330px;background:#211910;border:1px solid #57432a;border-radius:12px;padding:10px 14px}
+  #inv h3{font-size:13px;color:#c9a86a;letter-spacing:3px;margin-bottom:8px}
+  #items{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
+  .item{background:#33261a;border:1px solid #8a6c3f;border-radius:10px;padding:6px 10px;font-size:14px}
+  .item.sel{outline:2px solid #e8c87e;background:#4a351c}
+  .empty{color:#8a7a5c;font-size:14px}
+  /* overlays */
+  .overlay{position:absolute;inset:0;background:rgba(12,8,5,.78);display:grid;place-items:center;z-index:10}
+  .card{background:#241a10;border:1px solid #8a6c3f;border-radius:16px;padding:34px 42px;text-align:center;max-width:560px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  .card h2{font-size:30px;letter-spacing:3px;margin-bottom:14px}
+  .card p{line-height:1.8;color:#e5d5ae;margin-bottom:20px}
+  .big{background:linear-gradient(180deg,#d9ae5f,#b98c3f);border:none;color:#2b1d08;font-size:18px;font-weight:700;padding:13px 42px;border-radius:999px;letter-spacing:2px}
+  .big:hover{filter:brightness(1.1)}
+  .hidden{display:none!important}
+  /* keypad */
+  #pad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1c2129;border:2px solid #565e68;border-radius:16px;padding:20px;z-index:9;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+  #pad h3{letter-spacing:3px;margin-bottom:12px;color:#cfd6de}
+  #padDisplay{font-size:32px;letter-spacing:12px;background:#0d2b1a;color:#3ddc84;border-radius:8px;padding:8px 0 8px 12px;margin-bottom:14px;min-height:56px;font-family:ui-monospace,monospace}
+  .keys{display:grid;grid-template-columns:repeat(3,64px);gap:9px}
+  .keys button{font-size:20px;padding:13px 0;border-radius:10px;border:1px solid #565e68;background:#2b3038;color:#f3e9d2}
+  .keys button:hover{background:#3c434d}
+  .padrow{display:flex;gap:9px;margin-top:12px}
+  .padrow button{flex:1;padding:11px 0;border-radius:10px;border:none;font-size:15px}
+  #padOk{background:#2e7d4f;color:#fff}#padCancel{background:#454c55;color:#fff}
+  .shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-52%,-50%)}75%{transform:translate(-48%,-50%)}}
+  @media(max-width:760px){#bar{flex-direction:column}#inv{width:auto}.leaves{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>停摆的钟楼书房<small>THE CLOCKTOWER STUDY</small></h1>
+  <div class="hud">
+    <span class="pill">⏱ <span id="timer">00:00</span></span>
+    <span class="pill">🔒 <span id="lockCount">0 / 3</span></span>
+    <span class="pill"><button id="hintBtn">💡 提示</button></span>
+    <span class="pill"><button id="restartBtn">↺ 重开</button></span>
+  </div>
+</header>
+
+<div id="stage">
+  <div class="wall"></div><div class="floor"></div><div class="rug"></div><div class="lampglow"></div>
+
+  <button class="hot" id="painting" aria-label="油画">
+    <div class="frame">
+      <div class="moon"></div><div class="tower"></div>
+      <span class="star" style="left:12%;top:16%"></span><span class="star" style="left:26%;top:34%"></span>
+      <span class="star" style="left:70%;top:44%"></span><span class="star" style="left:84%;top:26%"></span>
+      <div class="caption">红 · 蓝 · 绿 —— 星光的顺序</div>
+    </div><span class="tag">油画《钟楼夜话》</span>
+  </button>
+
+  <button class="hot" id="clock" aria-label="挂钟">
+    <div class="clockface"><div class="hand h"></div><div class="hand m"></div><div class="pin"></div></div>
+    <span class="tag">停摆的挂钟</span>
+  </button>
+
+  <div class="hot" id="shelf" aria-label="书架">
+    <div class="shelfbox" id="shelfBox"></div><span class="tag">书架（点书脊）</span>
+  </div>
+
+  <button class="hot" id="desk" aria-label="书桌">
+    <div class="candle">🕯️</div><div class="desktop"></div>
+    <div class="deskbody"><div class="drawer" id="drawer1"></div><div class="drawer"></div></div>
+    <span class="tag">书桌抽屉</span>
+  </button>
+
+  <button class="hot" id="plant" aria-label="盆栽">
+    <div class="leaves">🌿</div><div class="pot"></div><span class="tag">盆栽</span>
+  </button>
+
+  <button class="hot" id="safe" aria-label="保险箱">
+    <div class="safebox"><div class="safedoor"><div class="dial"></div><div class="safelabel">保险箱 · 四位密码</div></div></div>
+    <span class="tag">保险箱</span>
+  </button>
+
+  <button class="hot" id="door" aria-label="大门">
+    <div class="doorframe">
+      <div class="doorlight"></div><div class="doorleaf"></div>
+      <div class="locks">
+        <div class="lock" id="lockCard">💳</div>
+        <div class="lock" id="lockKey">🗝️</div>
+        <div class="lock" id="lockDial">🎛️</div>
+      </div>
+      <div class="cardreader" id="reader"></div><div class="knob"></div>
+    </div><span class="tag">大门 · 三道锁</span>
+  </button>
+
+  <div id="pad" class="hidden">
+    <h3>保险箱密码</h3>
+    <div id="padDisplay">____</div>
+    <div class="keys" id="keys"></div>
+    <div class="padrow"><button id="padCancel">取消</button><button id="padOk">确认</button></div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="card">
+      <h2>停摆的钟楼书房</h2>
+      <p>午夜，你被锁在钟楼顶层的书房里。大门有三道锁：<b>门禁卡、银钥匙、转盘</b>。<br>
+      线索都藏在明面上——一幅画、一座停摆的钟、一排书。<br>点一点房间里的东西，把它们串起来。</p>
+      <button class="big" id="startBtn">开始逃脱</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="winOverlay">
+    <div class="card">
+      <h2>🎉 逃出去了！</h2>
+      <p id="winText"></p>
+      <button class="big" id="againBtn">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<div id="bar">
+  <div id="msg">点「开始逃脱」进入书房。</div>
+  <div id="inv"><h3>🎒 物品栏（点选后用在大门上）</h3><div id="items"><span class="empty">空空如也</span></div></div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const state={started:false,t0:0,timer:null,items:[],sel:null,
+  plant:false,drawer:false,note:false,safe:false,books:[],compartment:false,
+  card:false,key:false,dialTurns:0,won:false,hints:0};
+const BOOK_ORDER=["红","蓝","绿"];
+const SAFE_CODE="0815"; // 挂钟停在 8:15
+
+function say(html){$("msg").innerHTML=html;}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function locksDone(){return (state.card?1:0)+(state.key?1:0)+(state.dialTurns>=3?1:0);}
+function refresh(){
+  $("lockCount").textContent=locksDone()+" / 3";
+  $("lockCard").classList.toggle("done",state.card);
+  $("lockKey").classList.toggle("done",state.key);
+  $("lockDial").classList.toggle("done",state.dialTurns>=3);
+  $("reader").classList.toggle("ok",state.card);
+  const box=$("items");box.innerHTML="";
+  if(!state.items.length){box.innerHTML='<span class="empty">空空如也</span>';return;}
+  state.items.forEach(it=>{
+    const b=document.createElement("button");
+    b.className="item"+(state.sel===it.id?" sel":"");
+    b.textContent=it.icon+" "+it.name;
+    b.onclick=()=>{state.sel=state.sel===it.id?null:it.id;
+      say(state.sel?`选中了 <b>${it.name}</b>。${it.use}`:"取消选中。");refresh();};
+    box.appendChild(b);
+  });
+}
+function gain(id,icon,name,use){state.items.push({id,icon,name,use});refresh();}
+function lose(id){state.items=state.items.filter(i=>i.id!==id);if(state.sel===id)state.sel=null;refresh();}
+
+/* bookshelf: 3 rows, colored spines; red/blue/green are the puzzle books */
+const palette=["#7d2e35","#2e4a7d","#2e6b45","#8a6c3f","#5d3a6e","#94502e","#33555e"];
+const special={0:"红",5:"蓝",9:"绿"};
+(function buildShelf(){
+  const box=$("shelfBox");let idx=0;
+  for(let r=0;r<3;r++){
+    const row=document.createElement("div");row.className="row";
+    for(let c=0;c<5;c++,idx++){
+      const b=document.createElement("div");b.className="book";
+      const name=special[idx];
+      b.style.background=name==="红"?"#c0392b":name==="蓝"?"#2e6fd8":name==="绿"?"#27ae60":palette[idx%palette.length];
+      b.style.height=(72+((idx*13)%26))+"%";
+      b.title=name?name+"色书":"旧书";
+      b.dataset.color=name||"";
+      b.onclick=()=>clickBook(b,name);
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+})();
+function clickBook(el,color){
+  if(!state.started||state.won)return;
+  if(state.compartment){say("暗格已经打开了，书架没什么新东西了。");return;}
+  if(!color){say("一本落灰的旧书，翻了翻，什么也没有。");state.books=[];unpull();return;}
+  el.classList.add("pulled");
+  state.books.push(color);
+  const want=BOOK_ORDER[state.books.length-1];
+  if(color!==want){
+    say(`咔哒一声，书脊又弹了回去。顺序不对——想想油画上的题字。`);
+    state.books=[];setTimeout(unpull,450);return;
+  }
+  if(state.books.length<3){say(`<b>${color}</b>色书脊沉了下去，机关在动……还差 ${3-state.books.length} 本。`);return;}
+  state.compartment=true;
+  gain("silverkey","🗝️","银钥匙","点大门，用它开第二道锁。");
+  say("书架深处弹开一个暗格，里面躺着一把 <b>银钥匙 🗝️</b>！收进物品栏。");
+}
+function unpull(){document.querySelectorAll(".book.pulled").forEach(b=>b.classList.remove("pulled"));}
+
+$("painting").onclick=()=>{
+  if(!state.started)return;
+  $("painting").classList.toggle("tilt");
+  say("油画《钟楼夜话》。画框下刻着一行小字：<b>「红 · 蓝 · 绿 —— 星光的顺序」</b>。画歪了一点，墙上没有暗格。");
+};
+$("clock").onclick=()=>{
+  if(!state.started)return;
+  say("挂钟停摆了，指针死死指着 <b>8:15</b>。钟摆一动不动，像在提醒你什么。");
+};
+$("plant").onclick=()=>{
+  if(!state.started)return;
+  if(state.plant){say("盆栽的土被你翻过了，只有土。");return;}
+  state.plant=true;
+  gain("brasskey","🔑","黄铜小钥匙","点书桌抽屉，用它开锁。");
+  say("拨开叶子，土里埋着一把 <b>黄铜小钥匙 🔑</b>！");
+};
+$("desk").onclick=()=>{
+  if(!state.started)return;
+  if(state.drawer){say("抽屉已经打开了，里面只剩一张字条：<b>「保险箱的密码，就是钟停下的时刻。」</b>");return;}
+  if(state.sel!=="brasskey"){say("抽屉锁着，锁孔是黄铜色的。先在物品栏选中能开它的钥匙，再点抽屉。");return;}
+  state.drawer=true;state.note=true;
+  $("drawer1").classList.add("open");lose("brasskey");
+  say("黄铜钥匙转开抽屉。里面有一张字条：<b>「保险箱的密码，就是钟停下的时刻。」</b>");
+};
+/* keypad */
+let padVal="";
+(function buildPad(){
+  const keys=$("keys");
+  [1,2,3,4,5,6,7,8,9,"C",0,"⌫"].forEach(k=>{
+    const b=document.createElement("button");b.textContent=k;
+    b.onclick=()=>{
+      if(k==="C")padVal="";
+      else if(k==="⌫")padVal=padVal.slice(0,-1);
+      else if(padVal.length<4)padVal+=k;
+      $("padDisplay").textContent=(padVal+"____").slice(0,4);
+    };
+    keys.appendChild(b);
+  });
+})();
+$("safe").onclick=()=>{
+  if(!state.started)return;
+  if(state.safe){say("保险箱开着，里面已经空了。");return;}
+  padVal="";$("padDisplay").textContent="____";
+  $("pad").classList.remove("hidden");
+  say(state.note?"保险箱要四位密码。字条说：<b>密码就是钟停下的时刻</b>。":"保险箱要四位密码。先找找线索，别乱猜。");
+};
+$("padCancel").onclick=()=>$("pad").classList.add("hidden");
+$("padOk").onclick=()=>{
+  if(padVal===SAFE_CODE){
+    state.safe=true;$("safe").classList.add("open");$("pad").classList.add("hidden");
+    gain("card","💳","门禁卡","点大门，在读卡器上刷它。");
+    say("咔——保险箱开了！里面是一张 <b>门禁卡 💳</b>。");
+  }else{
+    const pad=$("pad");pad.classList.remove("shake");void pad.offsetWidth;pad.classList.add("shake");
+    say("密码不对，保险箱纹丝不动。想想那座停摆的钟。");
+  }
+};
+$("door").onclick=()=>{
+  if(!state.started||state.won)return;
+  if(state.sel==="card"&&!state.card){
+    state.card=true;lose("card");refresh();
+    say("嘀——读卡器变绿，第一道锁开了 ✅ 还剩 "+(3-locksDone())+" 道。");return checkWin();
+  }
+  if(state.sel==="silverkey"&&!state.key){
+    if(!state.card){say("银钥匙插得进去，但门禁没刷，锁芯被电磁锁卡死了。先刷卡。");return;}
+    state.key=true;lose("silverkey");refresh();
+    say("银钥匙转动，第二道锁开了 ✅ 还剩 "+(3-locksDone())+" 道。");return checkWin();
+  }
+  if(state.card&&state.key&&state.dialTurns<3){
+    state.dialTurns++;
+    say(state.dialTurns<3?`你转动门上的转盘……第 ${state.dialTurns} 圈，齿轮在咬合。再转 ${3-state.dialTurns} 圈。`
+                         :"转盘转满三圈，第三道锁弹开了 ✅");
+    refresh();return checkWin();
+  }
+  const missing=[!state.card&&"门禁卡",!state.key&&"银钥匙",state.dialTurns<3&&"转盘"].filter(Boolean).join("、");
+  say(`大门纹丝不动。还差：<b>${missing}</b>。在物品栏选中东西，再点大门。`);
+};
+function checkWin(){
+  if(locksDone()<3||state.won)return;
+  state.won=true;clearInterval(state.timer);
+  $("door").classList.add("open");
+  const secs=Math.floor((Date.now()-state.t0)/1000);
+  setTimeout(()=>{
+    $("winText").innerHTML=`三道锁全开，晨光涌进书房。<br>用时 <b>${fmt(secs)}</b>，用了 ${state.hints} 次提示。`;
+    $("winOverlay").classList.remove("hidden");
+  },900);
+  say("门开了！🎉");
+}
+const HINTS=[
+  "先翻翻盆栽，土里常埋着小东西。",
+  "黄铜钥匙开书桌抽屉，字条会告诉你保险箱的密码来源。",
+  "挂钟停在 8:15，保险箱密码就是 0815。",
+  "油画题字「红·蓝·绿」是书架的顺序，依次点红、蓝、绿三本书。",
+  "大门顺序：先刷门禁卡，再用银钥匙，最后点大门转三圈转盘。"];
+$("hintBtn").onclick=()=>{
+  if(!state.started){say("先开始游戏。");return;}
+  const i=Math.min(state.hints,HINTS.length-1);state.hints++;
+  say("💡 "+HINTS[i]);
+};
+function start(){
+  state.started=true;state.t0=Date.now();
+  $("startOverlay").classList.add("hidden");
+  clearInterval(state.timer);
+  state.timer=setInterval(()=>{$("timer").textContent=fmt(Math.floor((Date.now()-state.t0)/1000));},500);
+  say("你醒在书房的地毯上。大门三道锁：<b>💳 门禁卡、🗝️ 银钥匙、🎛️ 转盘</b>。先四处点点看。");
+  refresh();
+}
+$("startBtn").onclick=start;
+$("restartBtn").onclick=()=>location.reload();
+$("againBtn").onclick=()=>location.reload();
+refresh();
+</script>
+</body>
+</html>
